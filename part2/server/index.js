@@ -5,12 +5,13 @@
 // Зверей считают сами игроки: каждый ведёт тех, что живут вокруг него. Сервер пересылает, считает очки и следит за машинами.
 import { DurableObject } from 'cloudflare:workers';
 
-const MAX = 8, TICK = 100, CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', LEN = 5, CARS = 2, SEATS = 2;
+const MAX = 8, TICK = 100, CODE = '0123456789', LEN = 5, DAY = 864e5, CARS = 2, SEATS = 2;
 const KINDS = ['tiger', 'leopard', 'panther', 'stag', 'doe', 'boar', 'buffalo'], SCORE = [500, 380, 650, 160, 90, 180, 420];
 const TIMES = ['dawn', 'day', 'sunset', 'night', 'cycle'], WEATHER = ['clear', 'rain', 'auto'];
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
-const good = (c) => typeof c === 'string' && c.length === LEN && [...c].every((q) => CODE.includes(q));
+// новые коды из цифр: их не путает русская раскладка; старые комнаты с буквами тоже открываются
+const good = (c) => typeof c === 'string' && c.length === LEN && /^[A-Z0-9]+$/.test(c);
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>&"'`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const num = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(+v) ? +v : 0));
 const nums = (l, n) => Array.isArray(l) && l.length === n && l.every(Number.isFinite);
@@ -21,7 +22,7 @@ export default {
     const room = (c) => env.ROOMS.get(env.ROOMS.idFromName(c));
     if (p[0] === 'api' && p[1] === 'rooms' && !p[2] && req.method === 'POST') {
       let o = {}; try { o = (await req.json()) || {}; } catch {}
-      for (let i = 0; i < 5; i++) { const c = [...crypto.getRandomValues(new Uint8Array(LEN))].map((x) => CODE[x % CODE.length]).join(''); if (await room(c).create(c, TIMES.includes(o.t) ? o.t : 'sunset', WEATHER.includes(o.w) ? o.w : 'clear')) return json({ code: c }); }
+      for (let i = 0; i < 12; i++) { const c = [...crypto.getRandomValues(new Uint32Array(LEN))].map((x) => CODE[x % CODE.length]).join(''); if (await room(c).create(c, TIMES.includes(o.t) ? o.t : 'sunset', WEATHER.includes(o.w) ? o.w : 'clear')) return json({ code: c }); }
       return json({ error: 'Не удалось создать комнату' }, 500);
     }
     if (p[0] === 'api' && p[1] === 'rooms' && p[2]) { const c = p[2].toUpperCase(); return json(good(c) ? await room(c).info() : { exists: false }); }
@@ -40,7 +41,10 @@ export class Jungle extends DurableObject {
     this.next = Math.max(0, ...this.players.keys()) + 1; if (this.players.size) this.run();
   }
   meta(k) { return this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]?.v; }
-  create(code, t, w) { if (this.meta('code')) return false; this.sql.exec("INSERT INTO meta (k, v) VALUES ('code', ?), ('t', ?), ('w', ?), ('at', ?)", code, t, w, String(Date.now())); return true; }
+  create(code, t, w) {
+    // цифровых кодов немного: пустая комната старше суток отдаёт свой код новой
+    if (this.meta('code')) { if (this.players.size || Date.now() - +this.meta('at') < DAY) return false; this.sql.exec('DELETE FROM meta'); this.sql.exec('DELETE FROM score'); this.cars.forEach((c) => { c.s = null; }); }
+    this.sql.exec("INSERT INTO meta (k, v) VALUES ('code', ?), ('t', ?), ('w', ?), ('at', ?)", code, t, w, String(Date.now())); return true; }
   info() { return { exists: !!this.meta('code'), players: this.players.size, max: MAX }; }
   make(a, ws) { return { ...a, ws, st: null, b: null, seen: Date.now(), moved: 0, car: 0, seat: 0 }; }
   async fetch() {

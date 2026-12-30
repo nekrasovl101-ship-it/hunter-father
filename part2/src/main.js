@@ -220,9 +220,9 @@ $('#help').innerHTML = (isTouch ? [['Слева', 'джойстик'], ['Спр�
 // вместе с друзьями: своя комната или вход по коду, приглашение ссылкой ?room=КОД
 function friends(g, play) {
   const box = $('#friends'), err = (t) => { $('#f-err').textContent = t; }, code = $('#f-code'), nick = $('#f-nick'), all = box.querySelectorAll('button,input'); nick.value = saved.nick || ''; const open = (v) => { box.hidden = !v; document.body.classList.toggle('online', v); if (v && !isTouch) (nick.value ? code : nick).focus({ preventScroll: true }); };
-  $('#with').onclick = () => open(true); $('#f-back').onclick = () => { open(false); err(''); }; code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); err(''); };
+  $('#with').onclick = () => open(true); $('#f-back').onclick = () => { open(false); err(''); }; code.oninput = () => { const v = code.value, m = /room=([A-Z0-9]{5})/i.exec(v); if (m) { code.value = m[1].toUpperCase(); err(''); return; } code.value = v.replace(/\D/g, '').slice(0, 5); err(/[^\d\s-]/.test(v) ? 'Код теперь из 5 цифр, без букв' : ''); };
   const enter = async (make) => {
-    if (!make && code.value.length !== 5) { err('В коде 5 знаков. Спроси его у друга'); code.focus(); return; } saved.nick = nick.value.trim().slice(0, 16); store(); err(make ? 'Создаём комнату…' : 'Заходим…'); for (const e of all) e.disabled = true;
+    if (!make && code.value.length !== 5) { err('В коде 5 цифр. Спроси его у друга'); code.focus(); return; } saved.nick = nick.value.trim().slice(0, 16); store(); err(make ? 'Создаём комнату…' : 'Заходим…'); for (const e of all) e.disabled = true;
     try { const n = new Online(g), c = make ? await createRoom(mt(), saved.w || 'clear') : code.value; await n.join(c, saved.nick, saved.who || 'm'); g.net = n; err(''); play(); link(n); g.msg(make ? `Комната <b>${n.code}</b>. Назови код друзьям` : `Ты в комнате <b>${n.code}</b>`); } catch (e) { err(e.message); } for (const e of all) e.disabled = false;
   };
   $('#f-make').onclick = () => enter(true); $('#f-join').onclick = () => enter(false); code.onkeydown = (e) => { if (e.key === 'Enter') enter(false); };
