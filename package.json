@@ -5,10 +5,13 @@
   "scripts": {
     "dev": "vite --host",
     "server": "npm --prefix server run dev",
-    "build": "vite build",
+    "build": "vite build && npm run build:2",
+    "build:2": "vite build -c part2/vite.config.js --mode site",
+    "dev:2": "vite -c part2/vite.config.js",
+    "deploy:server2": "./server/node_modules/.bin/wrangler deploy -c part2/server/wrangler.jsonc",
     "preview": "vite preview --host",
     "deploy:server": "npm --prefix server run deploy",
-    "deploy:client": "vite build && ./server/node_modules/.bin/wrangler deploy -c hosting/wrangler.jsonc"
+    "deploy:client": "npm run build && ./server/node_modules/.bin/wrangler deploy -c hosting/wrangler.jsonc"
   },
   "author": "",
   "license": "ISC",

@@ -1,0 +1,9 @@
+{
+  // Hunter Father 2 — свой игровой сервер, отдельно от первой части (Cloudflare Workers + Durable Objects)
+  "name": "hunter-father-2",
+  "main": "index.js",
+  "compatibility_date": "2026-11-01",
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Jungle" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Jungle"] }],
+  "observability": { "enabled": true }
+}

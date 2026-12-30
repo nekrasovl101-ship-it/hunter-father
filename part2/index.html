@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0d1a12">
+<title>Hunter Father 2</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#0d1a12;color:#f1ead8;font:500 16px/1.45 "Avenir Next",Avenir,"Segoe UI",sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;padding:max(6vh,28px) max(7vw,28px);background:linear-gradient(20deg,#0b1510 10%,#173022 55%,#6d5a2c 130%);z-index:5}
+#menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;padding:max(5vh,20px) max(5vw,24px,env(safe-area-inset-right)) max(4vh,18px) max(5vw,24px,env(safe-area-inset-left));background:linear-gradient(90deg,#08110ccc,#08110c55 34%,#08110c00 56%),linear-gradient(0deg,#08110ccc,#08110c00 26%);text-shadow:0 1px 10px #0009}
+#menu h1{font-size:clamp(44px,min(10vw,17vh),150px)}#mood{margin:18px 0 26px;font-size:clamp(16px,1.5vw,20px);color:#f1ead8;max-width:30ch;min-height:2.9em}
+.enter{min-height:62px}#menu .main{text-shadow:none}#wait{display:grid;gap:8px}#wait p{font-size:15px}#menu.ready #wait,#menu:not(.ready) #go{display:none}
+#menu nav{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}fieldset{border:0;padding:0;min-width:0}legend{padding:0;font-size:14px;color:#c9cdb8;margin-bottom:4px}
+.tabs button,summary{background:none;border:0;padding:10px 0;margin-right:22px;cursor:pointer;color:#d9d8c4;text-shadow:inherit;border-bottom:3px solid transparent}.tabs button:hover,summary:hover{color:#fff}.tabs button[aria-pressed=true]{color:#fff;font-weight:700;border-color:#e8923a}
+.tabs button:focus-visible,summary:focus-visible{outline:2px solid #f1ead8;outline-offset:3px}
+.more{display:flex}.more details{position:relative}summary{list-style:none}summary::-webkit-details-marker{display:none}.more details:last-child summary{margin-right:0}details[open] summary{color:#fff;border-color:#e8923a}
+.box{position:absolute;right:0;bottom:calc(100% + 12px);width:max-content;max-width:min(420px,88vw);max-height:70vh;overflow:auto;display:grid;gap:12px;padding:18px 20px;background:#0b1510;border:1px solid #4a5a45;border-radius:6px;text-shadow:none}.box label{justify-content:space-between;gap:28px}
+.by{font-size:13px}.by a{color:#e8923a}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;font-size:15px}dt{font-weight:700;color:#e8923a}dd{color:#d9d8c4}
+body:has(#menu:not([hidden])) #game{opacity:0}body:has(#menu.ready) #game{opacity:1;transition:opacity 1.2s}
+@media (max-width:760px) and (orientation:portrait){#menu nav{flex-direction:column;align-items:flex-start;gap:8px}.tabs button{margin-right:15px;font-size:15px}.box{right:auto;left:0}.more details:last-child .box{left:-110px}}
+@media (max-height:460px){#menu nav{gap:16px}.tabs{white-space:nowrap}.tabs button,#menu summary{font-size:14px;margin-right:11px;padding:6px 0}#menu h1{font-size:17vh}#mood{margin:8px 0 12px;min-height:0;max-width:46ch}.enter{min-height:50px}#menu .main{padding:11px 28px}#menu .second{padding:9px 20px}#friends{gap:6px}#friends input{padding:8px 12px}body.online #mood{display:none}body.online #menu h1{font-size:12vh;margin-bottom:8px}}
+#ask>p{color:#fff;font-size:20px;font-weight:600;margin-bottom:10px}#ask>div{display:flex;gap:12px;flex-wrap:wrap}#ask{display:none}body.ask #menu.ready #ask{display:block}body.ask #menu.ready .enter,body.ask #who{display:none}#who{margin-right:auto}
+#play{display:flex;gap:12px;flex-wrap:wrap}#menu:not(.ready) #play,body.online .enter,body.ask #friends{display:none!important}
+.second{border:2px solid #e8923a;background:#0b1510b0;color:#ffe2b8;font-weight:700;font-size:18px;padding:13px 24px;border-radius:6px;cursor:pointer;text-shadow:none}.second:hover{background:#33260f}.second:focus-visible{outline:3px solid #f1ead8;outline-offset:3px}
+.plain{background:none;border:0;padding:12px 8px;cursor:pointer;color:#d9d8c4}button:disabled{opacity:.55;cursor:default}
+#friends{display:grid;gap:10px;justify-items:start}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}#friends label{font-size:15px}#friends input,#talk input{font:inherit;color:#f1ead8;background:#0b1510e0;border:1px solid #6b7a62;border-radius:6px;padding:11px 14px;-webkit-user-select:text;user-select:text;text-shadow:none}#friends input:focus-visible,#talk input:focus-visible{outline:2px solid #e8923a}
+#f-nick{width:200px}#f-code{width:112px;font-weight:700;letter-spacing:.14em}#f-err{min-height:1.45em;font-size:15px;color:#ffcf8a}
+@media(max-height:680px){body.online #mood{display:none}body.online #menu h1{font-size:min(15vh,76px)}}
+@media(max-width:600px){body.touch #crew{top:112px;font-size:13px}body.touch #msgs{top:30%}}
+#invite{display:grid;gap:12px;justify-items:start}#invite b{color:#e8923a;letter-spacing:.12em}
+#crew{position:absolute;left:max(20px,env(safe-area-inset-left));top:62px;font-size:14px;line-height:1.5}#crew b{color:#ffcf8a}#crew .me{color:#ffe2b8;font-weight:700}
+#chat{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:84px;width:min(360px,44vw);font-size:15px;overflow-wrap:anywhere}#chat b{color:#6fd3ff}#chat .me b{color:#ffcf8a}body.touch #chat{bottom:172px}
+#talk{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;width:min(520px,88vw)}#talk input{width:100%}body.touch #talk{bottom:auto;top:12px}#touch #t-mic.on{background:#e8923a}
+#pause{background:rgba(8,16,11,.72)}
+h1{font-size:clamp(44px,9vw,128px);line-height:.9;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+h1 span{color:#e8923a}p{max-width:52ch;color:#c9cdb8}
+button,select{font:inherit;color:inherit}
+.main{align-self:flex-start;border:0;background:#e8923a;color:#1b1106;font-weight:700;font-size:20px;padding:15px 34px;border-radius:6px;cursor:pointer}
+.main:hover{background:#f5a44f}.main:focus-visible,select:focus-visible{outline:3px solid #f1ead8;outline-offset:3px}
+label{display:flex;gap:12px;align-items:center}select{background:#0f1f16;border:1px solid #4a5a45;border-radius:6px;padding:9px 12px}
+.track{width:min(420px,80vw);height:5px;background:#24382b;border-radius:3px;overflow:hidden}#bar{height:100%;width:0;background:#e8923a;transition:width .2s}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;text-shadow:0 1px 4px #000a;font-variant-numeric:tabular-nums}
+#score,#fps,#ammo,.hp{position:absolute}#score{left:max(20px,env(safe-area-inset-left));top:16px}#fps{right:20px;top:16px;font-size:13px;opacity:.75}#ammo{right:24px;bottom:22px;font-size:26px;font-weight:700}
+.hp{left:max(20px,env(safe-area-inset-left));top:46px;width:170px;height:5px;background:#0007;border-radius:3px;overflow:hidden}#hp{height:100%;background:#d9543a}
+#x{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fffc;box-shadow:0 0 3px #000}#x.hit{background:#ff5a36;transform:scale(2.6)}
+#msgs{position:absolute;left:50%;top:17%;transform:translateX(-50%);text-align:center;width:90%;font-size:18px}#msgs b{color:#ffc069}.bad{color:#ffb09a}
+#scope{display:none;position:absolute;inset:0;background:radial-gradient(circle at center,transparent 0 41vmin,#000 41.6vmin)}
+#scope:before,#scope:after{content:"";position:absolute;background:#000d}#scope:before{left:50%;top:0;bottom:0;width:1px}#scope:after{top:50%;left:0;right:0;height:1px}
+#hurt{position:absolute;inset:0;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 160px 50px #a3150c}#hurt.on{opacity:.9}
+#hint{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);font-size:18px;font-weight:600}
+#binoc{display:none;position:absolute;inset:0;-webkit-mask:radial-gradient(circle at calc(50% - 26vmin) 50%,#0000 0 43vmin,#000 43.5vmin),radial-gradient(circle at calc(50% + 26vmin) 50%,#0000 0 43vmin,#000 43.5vmin);-webkit-mask-composite:source-in;mask-composite:intersect;background:#000}
+#range{position:absolute;left:50%;top:74%;transform:translateX(-50%);font-size:20px;font-weight:600;color:#ffcf8a}#range:empty,#hud:not(.bin) #range{display:none}
+#phone{position:absolute;right:28px;bottom:-420px;width:236px;padding:12px 10px 14px;background:#111614;border:1px solid #3b463d;border-radius:22px;transition:bottom .28s ease-out;text-shadow:none}#phone.on{bottom:22px}#phone canvas{position:static;width:100%;height:auto;border-radius:10px}#phone div{display:flex;justify-content:space-between;padding:0 6px 8px;font-size:13px;font-weight:600}
+#kit{position:fixed;inset:auto 0 0 0;z-index:4;padding:22px max(5vw,22px) max(24px,env(safe-area-inset-bottom));background:#0b1510f2;border-top:1px solid #4a5a45;animation:up .2s ease-out;max-height:92vh;overflow:auto}@keyframes up{from{transform:translateY(40px);opacity:0}}
+#kit header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}#kit h2{font-size:26px;letter-spacing:-.01em}#kit-close{background:none;border:0;color:#c9cdb8;padding:10px;cursor:pointer}
+#items{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}#items button{text-align:left;background:#16251c;border:1px solid #2c3f32;border-radius:6px;padding:12px 14px;cursor:pointer;display:grid;gap:2px}#items button:hover{background:#1e3226}#items button.on{border-color:#e8923a;background:#33260f}#items button:focus-visible{outline:2px solid #f1ead8}
+#items i{font-style:normal;font-size:13px;color:#e8923a}#items small,#trophies{color:#b7bda6;font-size:14px}#trophies{margin-top:14px;max-width:none}
+body.touch #phone{right:auto;left:max(200px,24vw);bottom:-420px;width:190px}body.touch #phone.on{bottom:10px}body.touch #hint{bottom:auto;top:30%}
+@media (prefers-reduced-motion:reduce){#kit{animation:none}#phone{transition:none}}
+#touch{position:fixed;inset:0;z-index:3;pointer-events:none}#joy{position:absolute;left:max(34px,env(safe-area-inset-left));bottom:34px;width:116px;height:116px;border-radius:50%;border:2px solid #fff5}#knob{width:50px;height:50px;margin:31px;border-radius:50%;background:#fff7}
+#touch button{position:absolute;pointer-events:auto;width:58px;height:58px;border-radius:50%;border:2px solid #fff7;background:#0b151066;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<main id="menu">
+  <div class="intro">
+    <h1>Hunter<br>Father <span>2</span></h1>
+    <p id="mood"></p>
+    <div id="ask"><p>Кто идёт на охоту?</p><div><button data-who="m" class="main">Мальчик</button><button data-who="f" class="main">Девочка</button></div></div>
+    <div class="enter"><div id="play"><button id="go" class="main">Начать охоту</button><button id="with" class="second">Играть с друзьями</button></div><div id="wait"><div class="track"><div id="bar"></div></div><p id="lt">Загрузка…</p></div></div>
+    <section id="friends" hidden>
+      <label>Твоё имя <input id="f-nick" maxlength="16" autocomplete="off" placeholder="Как тебя звать"></label>
+      <div class="row"><button id="f-make" class="main">Создать комнату</button></div>
+      <div class="row"><input id="f-code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="КОД" aria-label="Код комнаты"><button id="f-join" class="second">Войти по коду</button><button id="f-back" class="plain">Назад</button></div>
+      <p id="f-err" role="status"></p>
+    </section>
+  </div>
+  <nav>
+    <fieldset id="who" class="tabs"><legend>Кто охотится</legend><button data-who="m">Мальчик</button><button data-who="f">Девочка</button></fieldset>
+    <fieldset id="times" class="tabs"><legend>Когда охотимся</legend><button data-t="dawn">Рассвет</button><button data-t="day">День</button><button data-t="sunset">Закат</button><button data-t="night">Ночь</button><button data-t="cycle">Сутки идут</button></fieldset>
+    <div class="more">
+      <details name="m"><summary>Настройки</summary><div class="box">
+        <label>Графика <select id="q"><option value="auto">Авто</option><option value="phone">Телефон</option><option value="high">Высокая</option><option value="ultra">Ультра</option></select></label>
+        <label>Погода <select id="w"><option value="clear">Ясно</option><option value="rain">Дождь</option><option value="auto">Меняется сама</option></select></label>
+        <p class="by">Охотник: <a href="https://sketchfab.com/3d-models/hight-quality-realistic-man-character-10cbeabee635483fae932f9e49f3cf7b" target="_blank" rel="noopener">hammer.gamedev</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменена</p>
+        <p class="by">Охотница: <a href="https://sketchfab.com/3d-models/rigged-female-character-leather-jacket-boots-05c240d89fb34089ad6491ba9499ad0c" target="_blank" rel="noopener">massimojaver</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменена</p></div></details>
+      <details name="m"><summary>Управление</summary><div class="box"><dl id="help"></dl></div></details>
+    </div>
+  </nav>
+</main>
+<div id="pause" class="screen" hidden><h1>Пауза</h1><div id="invite" hidden><p>Комната <b id="in-code"></b>. Позови друзей: пришли им ссылку</p><button id="copy" class="second">Скопировать ссылку</button></div><button id="resume" class="main">Продолжить</button></div>
+<div id="hud" hidden><div id="hurt"></div><div id="scope"></div><div id="binoc"></div><div id="range"></div><div id="score"></div><div class="hp"><div id="hp"></div></div><div id="fps"></div><div id="x"></div><div id="msgs"></div><div id="ammo"></div><div id="hint"></div><div id="crew" hidden></div><div id="chat"></div><div id="phone"><div><span id="ph-t"></span><span id="ph-i"></span></div><canvas id="map" width="432" height="432"></canvas></div></div>
+<section id="kit" hidden><header><h2>Инвентарь</h2><button id="kit-close">Закрыть</button></header><div id="items"></div><p id="trophies"></p></section>
+<form id="talk" hidden><input maxlength="160" autocomplete="off" enterkeyhint="send" placeholder="Сообщение друзьям" aria-label="Сообщение"></form>
+<div id="touch" hidden><div id="joy"><div id="knob"></div></div>
+<button data-a="fire" style="right:104px;bottom:96px;width:78px;height:78px;background:#e8923a88">Огонь</button><button data-a="aim" style="right:28px;bottom:150px">Цель</button><button data-a="reload" style="right:28px;bottom:72px">Заряд</button><button data-a="jump" style="right:194px;bottom:60px">Прыг</button><button data-a="crouch" style="right:122px;bottom:26px">Сесть</button><button data-a="use" style="right:28px;bottom:228px">Рука</button><button data-a="inv" style="right:28px;top:44px">Сумка</button><button data-a="view" style="right:96px;top:44px">Вид</button><button id="t-chat" hidden style="right:164px;top:44px">Чат</button><button id="t-mic" hidden style="right:232px;top:44px">Голос</button></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

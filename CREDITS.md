@@ -35,6 +35,8 @@
 | `hare.glb` | Jackrabbit (анимация прыжков — процедурная) | https://poly.pizza/m/biNOm96olTH | Poly by Google | **CC-BY 3.0** |
 | `pickup.glb` | Pickup Truck | https://poly.pizza/m/qn4grQgHm8 | Quaternius | CC0 |
 | `rover.glb` | Range Rover | https://poly.pizza/m/8zk4o6nALW | IvOfficial | **CC-BY 3.0** |
+| `hunter2.glb`, `hunter2_m.glb` | Hight Quality Realistic Man Character (часть 2; сжата, перекрашена, добавлены движения и рюкзак из `hunter.glb`) | https://sketchfab.com/3d-models/hight-quality-realistic-man-character-10cbeabee635483fae932f9e49f3cf7b | hammer.gamedev | **CC-BY 4.0** |
+| `huntress2.glb`, `huntress2_m.glb` | Rigged Female Character: Leather Jacket & Boots (охотница части 2; сжата, перекрашена, добавлены штаны, рубашка, движения и рюкзак из `hunter.glb`) | https://sketchfab.com/3d-models/rigged-female-character-leather-jacket-boots-05c240d89fb34089ad6491ba9499ad0c | massimojaver | **CC-BY 4.0** |
 | `hunter.glb` | Adventurer (другие охотники в онлайне) | https://poly.pizza/m/5EGWBMpuXq | Quaternius | CC0 |
 | `rifle/` | Bolt Action Rifle 7.62 | https://polyhaven.com/a/bolt_action_rifle_7_62 | Poly Haven | CC0 |
 
